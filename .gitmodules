@@ -1,0 +1,6 @@
+[submodule "LilyConsole"]
+	path = LilyConsole
+	url = https://github.com/yellowberryHN/LilyConsole.git
+[submodule "SaturnData"]
+	path = SaturnData
+	url = https://github.com/Yasu3D/SaturnData.git
