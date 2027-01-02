@@ -16,6 +16,7 @@ public class SaturnConsole
     private Timer cardTimer = new Timer(100);
 
     private bool readingCard;
+    private readonly object touchSendLock = new();
     
     public SaturnConsole(SaturnIoServer server)
     {
@@ -145,16 +146,19 @@ public class SaturnConsole
         if (!server.IsConnectedAndTalking) return;
         try
         {
-            for (int x = 0; x < 60; x++)
+            lock (touchSendLock)
             {
-                for (int y = 0; y < 4; y++)
+                for (int x = 0; x < 60; x++)
                 {
-                    // convert coordinate origin
-                    server.ControllerInput.Inputs[SaturnMath.Modulo(x + 15, 60), y] = touchController.TouchData[x, y];
+                    for (int y = 0; y < 4; y++)
+                    {
+                        // convert coordinate origin
+                        server.ControllerInput.Inputs[SaturnMath.Modulo(x + 15, 60), y] = touchController.TouchData[x, y];
+                    }
                 }
-            }
 
-            _ = server.Send(server.ControllerInput);
+                server.Send(server.ControllerInput).GetAwaiter().GetResult();
+            }
         }
         catch (NullReferenceException)
         {
